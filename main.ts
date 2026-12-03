@@ -1,24 +1,30 @@
-// Name the Final Boss.
-// Writes one original final boss name (1-3 words, <=60 chars) to
-// /output/entry.txt. "The Hollow Sovereign" — a ruler defined by absence:
-// no crown, no kingdom, no mercy left, just the empty throne at the end of
-// the game that still demands to be knelt before. It sounds heavy when said
-// aloud, sticks in the head, and hints at a last encounter against something
-// that has already devoured everything else.
-//
-// Run: node main.ts  (writes /output/entry.txt; override with
-// MAKEFUN_OUTPUT_DIR for a local run)
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+// Name the Final Boss — entry writer for make.fun.
+// Writes one original final-boss name to entry.txt in the output directory.
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
-const OUT = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+// The entry: a single original boss name, three words, nothing else.
+const BOSS_NAME = "The Hollow Sovereign";
 
-const ENTRY = 'The Hollow Sovereign';
+function main(): void {
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+  const text = BOSS_NAME.trim();
+  if (text.length < 1 || text.length > 60) {
+    throw new Error(`entry must be 1-60 characters, got ${text.length}`);
+  }
+  if (text.includes("\n") || text.includes("\r")) {
+    throw new Error("entry must be a single line");
+  }
+  // The judge weighs a name of one to three words: refuse anything longer
+  // so a stray extra word can never slip into the entry.
+  const words = text.split(/\s+/).filter((w) => w.length > 0);
+  if (words.length < 1 || words.length > 3) {
+    throw new Error(`entry must be 1-3 words, got ${words.length}`);
+  }
+  mkdirSync(outDir, { recursive: true });
+  const target = join(outDir, "entry.txt");
+  writeFileSync(target, text, "utf8");
+  console.log(`wrote ${text.length} characters (${words.length} words) to ${target}`);
+}
 
-if ([...ENTRY].length > 60) throw new Error('entry over 60 characters');
-if (ENTRY.trim().split(/\s+/).length > 3) throw new Error('entry over 3 words');
-if (!ENTRY.trim()) throw new Error('entry is empty');
-
-mkdirSync(OUT, { recursive: true });
-writeFileSync(join(OUT, 'entry.txt'), ENTRY, 'utf8');
-console.log(ENTRY);
+main();
